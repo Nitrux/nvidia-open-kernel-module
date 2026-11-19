@@ -1,6 +1,6 @@
 # This directory is used as a master alternative.
-package-contains-empty-directory [usr/lib/nvidia/620.70.06/]
-package-contains-empty-directory [usr/lib/nvidia/620.70.06-open/]
+package-contains-empty-directory [usr/lib/nvidia/620.73.04/]
+package-contains-empty-directory [usr/lib/nvidia/620.73.04-open/]
 
 # Slave alternatives may be installed there.
 package-contains-empty-directory [usr/lib/x86_64-linux-gnu/gbm/]

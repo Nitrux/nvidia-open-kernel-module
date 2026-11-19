@@ -1,7 +1,7 @@
 # DKMS configuration for the NVIDIA kernel module.  -*- sh -*-
 
 PACKAGE_NAME="nvidia"
-PACKAGE_VERSION="620.70.06"
+PACKAGE_VERSION="620.73.04"
 
 # Only kernels from 3.10 onwards are supported.
 BUILD_EXCLUSIVE_KERNEL="^(3\.[1-9][0-9]|[4-9]\.)"

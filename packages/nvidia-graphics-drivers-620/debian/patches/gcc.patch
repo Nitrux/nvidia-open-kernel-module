@@ -14,7 +14,7 @@ index 180d53be..8eb29b6b 100644
 +++ b/kernel-open/Kbuild
 @@ -81,6 +81,9 @@ ccflags-y += -Wall $(DEFINES) $(INCLUDES) -Wno-cast-qual -Wno-format-extra-args
  ccflags-y += -D__KERNEL__ -DMODULE -DNVRM
- ccflags-y += -DNV_VERSION_STRING=\"620.70.06\"
+ ccflags-y += -DNV_VERSION_STRING=\"620.73.04\"
  
 +# GCC 15 workaround
 +ccflags-y += -Wno-error=return-type -Wno-implicit-function-declaration -Wno-int-conversion -Wno-incompatible-pointer-types

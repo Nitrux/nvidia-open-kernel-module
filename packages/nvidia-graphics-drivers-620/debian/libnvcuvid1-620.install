@@ -1,2 +1,2 @@
 #! /usr/bin/dh-exec
-libnvcuvid.so.620.70.06	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
+libnvcuvid.so.620.73.04	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/

@@ -1,8 +1,8 @@
 #! /usr/bin/dh-exec
 etc/modprobe.d
 etc/nvidia
-usr/lib/nvidia/620.70.06
-usr/lib/nvidia/620.70.06-open
+usr/lib/nvidia/620.73.04
+usr/lib/nvidia/620.73.04-open
 usr/lib/${DEB_HOST_MULTIARCH}/gbm
 usr/lib/${DEB_HOST_MULTIARCH}/nvidia
 usr/lib/${DEB_HOST_MULTIARCH}/vdpau
