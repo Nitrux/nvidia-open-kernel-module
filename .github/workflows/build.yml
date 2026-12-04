@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   build-amd64:
+    environment: secure-boot-nvidia-modules
     runs-on: ubuntu-24.04
     timeout-minutes: 360
 
@@ -105,6 +106,7 @@ jobs:
         run: package_cloud push nitrux/nvidia/debian/duke output/*.deb
 
   build-arm64:
+    environment: secure-boot-nvidia-modules
     if: ${{ false }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
