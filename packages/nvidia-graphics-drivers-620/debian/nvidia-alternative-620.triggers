@@ -2,8 +2,8 @@ interest-await register-nvidia-alternative
 
 interest-await /etc/nvidia/current
 interest-await /etc/nvidia/current-open
-interest-await /etc/nvidia/nvidia-620.73.04
-interest-await /etc/nvidia/620.73.04-open
+interest-await /etc/nvidia/nvidia-620.85.02
+interest-await /etc/nvidia/620.85.02-open
 
 interest-await /usr/lib/nvidia/current
 interest-await /usr/lib/i386-linux-gnu/nvidia/current

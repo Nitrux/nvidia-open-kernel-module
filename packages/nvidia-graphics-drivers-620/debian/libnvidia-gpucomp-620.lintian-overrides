@@ -11,5 +11,5 @@ hardening-no-fortify-functions
 # (and a stable SONAME).
 # Therefore we do not include the SONAME in this package name to
 # avoid going through NEW for every new upstream release.
-package-name-doesnt-match-sonames libnvidia-gpucomp620.73.04
+package-name-doesnt-match-sonames libnvidia-gpucomp620.85.02
 symbols-file-missing-build-depends-package-field

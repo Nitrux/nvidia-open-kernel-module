@@ -4,8 +4,8 @@ set -e
 
 if [ "$1" = "remove" ] || [ "$1" = "deconfigure" ]; then
 
-	update-alternatives --remove nvidia /usr/lib/nvidia/620.73.04-open
-	update-alternatives --remove nvidia /usr/lib/nvidia/620.73.04
+	update-alternatives --remove nvidia /usr/lib/nvidia/620.85.02-open
+	update-alternatives --remove nvidia /usr/lib/nvidia/620.85.02
 	dpkg-trigger --no-await register-glx-alternative-nvidia
 
 fi

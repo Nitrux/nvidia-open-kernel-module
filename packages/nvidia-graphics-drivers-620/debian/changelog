@@ -1,3 +1,25 @@
+nvidia-graphics-drivers-620 (620.85.02-101nitrux3) nitrux; urgency=medium
+
+  * Require the module signing certificate shipped with the installed Nitrux kernel.
+  * Verify the packaged module signatures after signing.
+  * Build signed modules for both amd64 kernel variants in Actions.
+  * Provide versioned module dependencies for the matching driver packages.
+
+ -- Nitrux Latinoamericana S.C. <hello@nxos.org>  Fri, 04 Dec 2026 00:49:31 -0600
+
+nvidia-graphics-drivers-620 (620.85.02-101nitrux2) nitrux; urgency=medium
+
+  * Update package metadata for NVIDIA driver 620.85.02.
+
+ -- Nitrux Latinoamericana S.C. <hello@nxos.org>  Fri, 04 Dec 2026 00:32:48 -0600
+
+nvidia-graphics-drivers-620 (620.73.04-101nitrux2) nitrux; urgency=medium
+
+  * Sign the prebuilt open kernel modules after stripping with the kernel module signing key.
+  * Read the module signing PEM bundle from the GitHub Actions repository secret.
+
+ -- Nitrux Latinoamericana S.C. <hello@nxos.org>  Fri, 04 Dec 2026 00:06:59 -0600
+
 nvidia-graphics-drivers-620 (620.73.04-101nitrux1) nitrux; urgency=medium
 
   * Update package metadata for NVIDIA driver 620.73.04.

@@ -36,10 +36,10 @@ Depends:
     nvidia-alternative-620 (= ${binary:Version}),
 Provides:
     firmware-nvidia-gsp (= ${binary:Version}),
-    firmware-nvidia-gsp-620.73.04 (= ${binary:Version}),
+    firmware-nvidia-gsp-620.85.02 (= ${binary:Version}),
 Conflicts:
     firmware-nvidia-gsp,
-    firmware-nvidia-gsp-620.73.04
+    firmware-nvidia-gsp-620.85.02
 Description: NVIDIA GSP firmware
     The GPU System Processor (GSP) was first introduced in the Turing architecture and supports accelerating tasks traditionally performed by the driver on the CPU.
     This package provides the firmware to drive the GSP.
@@ -575,9 +575,9 @@ Provides:
     nvidia-alternative-any,
     nvidia-alternative-kmod-alias,
     nvidia-alternative--kmod-alias,
-    nvidia-alternative-620.73.04,
+    nvidia-alternative-620.85.02,
     nvidia-alternative-620-kmod-alias,
-    nvidia-alternative-620.73.04-kmod-alias,
+    nvidia-alternative-620.85.02-kmod-alias,
 Conflicts:
     libglvnd0-nvidia,
     libopengl0-glvnd-nvidia,
@@ -678,7 +678,7 @@ Conflicts:
     nvidia-driver,
     nvidia-open-driver,
     nvidia-open-driver-620,
-Description: NVIDIA 620.73.04 metapackage
+Description: NVIDIA 620.85.02 metapackage
     This metapackage depends on the NVIDIA binary driver and libraries
     that provide optimized hardware acceleration of
     OpenGL/GLX/EGL/GLES/Vulkan applications via a direct-rendering X Server.
@@ -744,7 +744,7 @@ Conflicts:
     nvidia-driver-620,
     nvidia-closed-driver,
     nvidia-closed-driver-620,
-Description: NVIDIA 620.73.04 metapackage (With open kernel modules)
+Description: NVIDIA 620.85.02 metapackage (With open kernel modules)
     This metapackage depends on the NVIDIA binary driver and libraries
     that provide optimized hardware acceleration of
     OpenGL/GLX/EGL/GLES/Vulkan applications via a direct-rendering X Server.
@@ -1236,8 +1236,8 @@ Depends:
 Recommends: 
     nvidia-vdpau-driver-620,
     libnvidia-ml1-620
-Provides: nvidia-settings-gtk-620.73.04, nvidia-settings (= ${binary:Version}),
-Conflicts: nvidia-settings-gtk-620.73.04, nvidia-settings
+Provides: nvidia-settings-gtk-620.85.02, nvidia-settings (= ${binary:Version}),
+Conflicts: nvidia-settings-gtk-620.85.02, nvidia-settings
 Description: tool for configuring the NVIDIA graphics driver
      The nvidia-settings utility is a tool for configuring the NVIDIA
      Linux graphics driver.  It operates by communicating with the NVIDIA

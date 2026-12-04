@@ -1,6 +1,6 @@
 # The NVIDIA license does not allow any form of modification.
 [i386]: binary-file-built-without-LFS-support
-embedded-library libzstd [usr/lib/*/libnvidia-eglcore.so.620.73.04]
+embedded-library libzstd [usr/lib/*/libnvidia-eglcore.so.620.85.02]
 [i386]: specific-address-in-shared-library
 spelling-error-in-binary
 hardening-no-bindnow
@@ -13,5 +13,5 @@ hardening-no-fortify-functions
 # (and a stable SONAME).
 # Therefore we do not include the SONAME in this package name to
 # avoid going through NEW for every new upstream release.
-package-name-doesnt-match-sonames libnvidia-eglcore620.73.04 libnvidia-glsi620.73.04
+package-name-doesnt-match-sonames libnvidia-eglcore620.85.02 libnvidia-glsi620.85.02
 symbols-file-missing-build-depends-package-field

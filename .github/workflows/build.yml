@@ -54,12 +54,46 @@ jobs:
 
       - name: Install matching kernel and headers
         run: |
+          kernel_version="$(tr -d '[:space:]' < VERSION)"
           apt install --no-install-recommends -y -o Dpkg::Options::=--force-overwrite \
-            linux-image-$(tr -d '[:space:]' < VERSION) \
-            linux-headers-$(tr -d '[:space:]' < VERSION)
+            "linux-image-$kernel_version" "linux-headers-$kernel_version"
+
+      - name: Materialize module signing key
+        env:
+          KERNEL_MODULE_SIGNING_KEY_CONTENT: ${{ secrets.KERNEL_MODULE_SIGNING_KEY }}
+        run: |
+          test -n "$KERNEL_MODULE_SIGNING_KEY_CONTENT" || { echo "KERNEL_MODULE_SIGNING_KEY secret is required" >&2; exit 1; }
+          umask 077
+          install -d -m 700 /tmp/nitrux-module-signing
+          printf '%s\n' "$KERNEL_MODULE_SIGNING_KEY_CONTENT" > /tmp/nitrux-module-signing/module.pem
+          echo "KERNEL_MODULE_SIGNING_KEY=/tmp/nitrux-module-signing/module.pem" >> "$GITHUB_ENV"
 
       - name: Build NVIDIA package set
         run: ./gh-build.sh
+
+      - name: Build modules for the other amd64 kernel variant
+        run: |
+          kernel_version="$(tr -d '[:space:]' < VERSION)"
+          case "$kernel_version" in
+            *-znver4) kernel_version="${kernel_version%-znver4}" ;;
+            *) kernel_version="$kernel_version-znver4" ;;
+          esac
+          apt install --no-install-recommends -y -o Dpkg::Options::=--force-overwrite \
+            "linux-image-$kernel_version" "linux-headers-$kernel_version"
+          branch="$(cut -d. -f1 NVIDIA_VERSION)"
+          set -- "$PWD"/output/nvidia-open-kernel-source-"$branch"_*.deb
+          if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
+            echo "Expected one built NVIDIA open kernel source package" >&2
+            exit 1
+          fi
+          KERNEL_VERSION="$kernel_version" NVIDIA_SOURCE_DEB="$1" \
+            BUILD_ROOT="$PWD/work/modules-other" OUTPUT_DIR="$PWD/work/modules-other-output" \
+            SKIP_BUILD_DEPS=1 ./build-modules.sh
+          cp "$PWD"/work/modules-other-output/linux-modules-nvidia-open-*.deb "$PWD/output/"
+
+      - name: Remove module signing key
+        if: ${{ always() }}
+        run: rm -rf /tmp/nitrux-module-signing
 
       - name: Remove existing packages
         run: |
@@ -122,8 +156,22 @@ jobs:
             linux-image-$(tr -d '[:space:]' < VERSION) \
             linux-headers-$(tr -d '[:space:]' < VERSION)
 
+      - name: Materialize module signing key
+        env:
+          KERNEL_MODULE_SIGNING_KEY_CONTENT: ${{ secrets.KERNEL_MODULE_SIGNING_KEY }}
+        run: |
+          test -n "$KERNEL_MODULE_SIGNING_KEY_CONTENT" || { echo "KERNEL_MODULE_SIGNING_KEY secret is required" >&2; exit 1; }
+          umask 077
+          install -d -m 700 /tmp/nitrux-module-signing
+          printf '%s\n' "$KERNEL_MODULE_SIGNING_KEY_CONTENT" > /tmp/nitrux-module-signing/module.pem
+          echo "KERNEL_MODULE_SIGNING_KEY=/tmp/nitrux-module-signing/module.pem" >> "$GITHUB_ENV"
+
       - name: Build NVIDIA package set
         run: ./gh-build.sh
+
+      - name: Remove module signing key
+        if: ${{ always() }}
+        run: rm -rf /tmp/nitrux-module-signing
 
       - name: Remove existing packages
         run: |

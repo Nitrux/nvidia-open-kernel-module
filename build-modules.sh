@@ -11,6 +11,13 @@ OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/output}"
 cd "$ROOT_DIR"
 
 export DEBIAN_FRONTEND="${DEBIAN_FRONTEND:-noninteractive}"
+export KERNEL_MODULE_SIGNING_KEY="${KERNEL_MODULE_SIGNING_KEY:-}"
+if [ -z "$KERNEL_MODULE_SIGNING_KEY" ] || [ ! -r "$KERNEL_MODULE_SIGNING_KEY" ]; then
+    echo "KERNEL_MODULE_SIGNING_KEY must point to the PEM bundle used to sign the kernel modules." >&2
+    exit 1
+fi
+KERNEL_MODULE_SIGNING_KEY="$(readlink -f "$KERNEL_MODULE_SIGNING_KEY")"
+
 KERNEL_VERSION="${KERNEL_VERSION:-$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")}"
 export KERNEL_VERSION
 NVIDIA_VERSION_FULL="${NVIDIA_VERSION_FULL:-$(tr -d '[:space:]' < "$ROOT_DIR/NVIDIA_VERSION")}"
@@ -69,6 +76,7 @@ if [ "$SKIP_BUILD_DEPS" != "1" ] && command -v apt-get >/dev/null 2>&1; then
         kmod \
         lld \
         llvm \
+        openssl \
         xz-utils
 fi
 
@@ -101,6 +109,25 @@ command -v "$LD_BIN" >/dev/null 2>&1 || LD_BIN=ld.lld
 
 rm -rf "$BUILD_ROOT"
 mkdir -p "$BUILD_ROOT/source" "$BUILD_ROOT/package" "$OUTPUT_DIR"
+
+MODULE_SIG_HASH="$(sed -n 's/^CONFIG_MODULE_SIG_HASH="\(.*\)"$/\1/p' "/lib/modules/$KERNEL_VERSION/build/.config")"
+if [ -z "$MODULE_SIG_HASH" ] || [ ! -x "/lib/modules/$KERNEL_VERSION/build/scripts/sign-file" ]; then
+    echo "The matching kernel headers must provide MODULE_SIG_HASH and scripts/sign-file." >&2
+    exit 1
+fi
+MODULE_SIGNING_CERT="$BUILD_ROOT/module-signing.crt"
+openssl x509 -in "$KERNEL_MODULE_SIGNING_KEY" -out "$MODULE_SIGNING_CERT"
+openssl pkey -in "$KERNEL_MODULE_SIGNING_KEY" -pubout -out "$BUILD_ROOT/module-signing.pub"
+if ! openssl x509 -in "$MODULE_SIGNING_CERT" -pubkey -noout | cmp -s "$BUILD_ROOT/module-signing.pub" -; then
+    echo "The module signing key does not match its certificate." >&2
+    exit 1
+fi
+
+openssl x509 -in "$MODULE_SIGNING_CERT" -outform DER -out "$BUILD_ROOT/module-signing.der"
+if ! cmp -s "$BUILD_ROOT/module-signing.der" /usr/share/nitrux/secure-boot/modules.cer; then
+    echo "The module signing certificate must match the certificate shipped with the installed Nitrux kernel." >&2
+    exit 1
+fi
 
 echo "Kernel: ${KERNEL_VERSION}"
 echo "NVIDIA source: ${NVIDIA_SOURCE_PACKAGE}=${NVIDIA_SOURCE_VERSION}"
@@ -142,14 +169,14 @@ Source: linux-nvidia-open-modules
 Section: non-free/kernel
 Priority: optional
 Maintainer: Nitrux Latinoamericana S.C. <hello@nxos.org>
-Build-Depends: debhelper-compat (= 13), linux-image-${KERNEL_VERSION}, linux-headers-${KERNEL_VERSION}, clang, lld, fakeroot
+Build-Depends: debhelper-compat (= 13), linux-image-${KERNEL_VERSION}, linux-headers-${KERNEL_VERSION}, clang, lld, fakeroot, openssl, nitrux-sb-cert
 Standards-Version: 4.6.2
 Rules-Requires-Root: no
 
 Package: ${MODULE_PACKAGE}
 Architecture: ${TARGET_ARCH}
 Depends: linux-image-${KERNEL_VERSION}, linux-headers-${KERNEL_VERSION}, \${misc:Depends}
-Provides: linux-modules-nvidia-${KERNEL_VERSION}, nvidia-open-kernel-module-${NVIDIA_BRANCH}
+Provides: linux-modules-nvidia-${KERNEL_VERSION}, nvidia-open-kernel-module-${NVIDIA_BRANCH} (= \${binary:Version}), nvidia-kernel-module-${NVIDIA_BRANCH} (= \${binary:Version}), nvidia-kernel-module (= \${binary:Version})
 Description: NVIDIA ${DRIVER_VERSION} open kernel modules for ${KERNEL_VERSION}
  Prebuilt NVIDIA open kernel modules compiled with the matching kernel headers.
 
@@ -173,6 +200,8 @@ LD_BIN := ${LD_BIN}
 LLVM_PREFIX := ${LLVM_PREFIX}
 ARCH_FLAGS := ${NVIDIA_ARCH_FLAGS}
 DRIVER_VERSION := ${DRIVER_VERSION}
+MODULE_SIG_HASH := ${MODULE_SIG_HASH}
+MODULE_SIGNING_CERT := ${MODULE_SIGNING_CERT}
 IGNORE_CC_MISMATCH := ${NVIDIA_IGNORE_CC_MISMATCH}
 CLANG_INCLUDE := \$(shell \$(CLANG_BIN) -print-resource-dir)/include
 KCFLAGS := -isystem \$(CLANG_INCLUDE) -I\$(SOURCE_DIR)/common/inc -I\$(SOURCE_DIR) \$(ARCH_FLAGS)
@@ -195,6 +224,14 @@ override_dh_auto_install:
 override_dh_install:
 	dh_missing --fail-missing
 
+override_dh_strip:
+	dh_strip
+	set -e; for module in \$(CURDIR)/debian/${MODULE_PACKAGE}/usr/lib/modules/\$(KERNEL_VERSION)/updates/dkms/*.ko; do \\
+		test -f "\$\$module"; \\
+		/lib/modules/\$(KERNEL_VERSION)/build/scripts/sign-file "\$(MODULE_SIG_HASH)" "\$\$KERNEL_MODULE_SIGNING_KEY" "\$(MODULE_SIGNING_CERT)" "\$\$module"; \\
+		/usr/sbin/nitrux-eac-status --verify-module "\$\$module" --certificate "\$(MODULE_SIGNING_CERT)"; \\
+	done
+
 override_dh_auto_clean:
 	true
 EOF
@@ -203,7 +240,7 @@ chmod +x "$PKG_DIR/debian/rules"
 cat > "$PKG_DIR/debian/changelog" <<EOF
 linux-nvidia-open-modules (${NVIDIA_PACKAGE_VERSION}) unstable; urgency=medium
 
-  * Build NVIDIA ${DRIVER_VERSION} open modules for ${KERNEL_VERSION} with ${CLANG_BIN}.
+  * Build and sign NVIDIA ${DRIVER_VERSION} open modules for ${KERNEL_VERSION} with ${CLANG_BIN}.
 
  -- Nitrux Latinoamericana S.C. <hello@nxos.org>  $(LC_ALL=C date -R)
 EOF

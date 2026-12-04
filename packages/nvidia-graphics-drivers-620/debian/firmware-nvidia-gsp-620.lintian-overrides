@@ -1,4 +1,4 @@
 # Firmware blob.
-binary-from-other-architecture [lib/firmware/nvidia/620.73.04/gsp*.bin]
-spelling-error-in-binary * [lib/firmware/nvidia/620.73.04/gsp*.bin]
-unstripped-binary-or-object [lib/firmware/nvidia/620.73.04/gsp*.bin]
+binary-from-other-architecture [lib/firmware/nvidia/620.85.02/gsp*.bin]
+spelling-error-in-binary * [lib/firmware/nvidia/620.85.02/gsp*.bin]
+unstripped-binary-or-object [lib/firmware/nvidia/620.85.02/gsp*.bin]

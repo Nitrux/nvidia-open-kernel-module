@@ -1,2 +1,2 @@
 #! /usr/bin/dh-exec
-libnvidia-pkcs11-openssl3.so.620.73.04	usr/lib/${DEB_HOST_MULTIARCH}/
+libnvidia-pkcs11-openssl3.so.620.85.02	usr/lib/${DEB_HOST_MULTIARCH}/

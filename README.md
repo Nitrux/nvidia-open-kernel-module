@@ -17,22 +17,22 @@ The driver version is read from `NVIDIA_VERSION`, and the target Nitrux kernel p
 Install the matching Nitrux kernel and headers, then run:
 
 ```sh
-./gh-build.sh
+KERNEL_MODULE_SIGNING_KEY="/path/to/module.pem" ./gh-build.sh
 ```
 
 To build another driver or kernel version, edit the version files before running the builder:
 
 ```sh
-printf '620.70.06\n' > NVIDIA_VERSION
+printf '620.85.02\n' > NVIDIA_VERSION
 printf '7.1.9-nitrux\n' > VERSION
-./gh-build.sh
+KERNEL_MODULE_SIGNING_KEY="/path/to/module.pem" ./gh-build.sh
 ```
 
 The source package must be available from the configured APT repositories, and `linux-image-${KERNEL_VERSION}` plus `linux-headers-${KERNEL_VERSION}` must be installed locally.
 
 When run locally, the builder saves a timestamped `gh-build-*.log` beside the script. GitHub Actions does not create this extra file because Actions already captures the complete log.
 
-The builder supports native `amd64` and `arm64` builds.
+The builder supports native `amd64` and `arm64` builds. Use the same module-signing PEM bundle as the matching kernel build; GitHub Actions reads it from the `KERNEL_MODULE_SIGNING_KEY` repository secret.
 
 # Licensing
 

@@ -7,10 +7,17 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DEBIAN_FRONTEND="${DEBIAN_FRONTEND:-noninteractive}"
+export KERNEL_MODULE_SIGNING_KEY="${KERNEL_MODULE_SIGNING_KEY:-}"
+if [ -z "$KERNEL_MODULE_SIGNING_KEY" ] || [ ! -r "$KERNEL_MODULE_SIGNING_KEY" ]; then
+    echo "KERNEL_MODULE_SIGNING_KEY must point to the PEM bundle used to sign the kernel modules." >&2
+    exit 1
+fi
+KERNEL_MODULE_SIGNING_KEY="$(readlink -f "$KERNEL_MODULE_SIGNING_KEY")"
+
 NVIDIA_VERSION_FULL="$(tr -d '[:space:]' < "$ROOT_DIR/NVIDIA_VERSION")"
 export NVIDIA_VERSION_FULL
 export NVIDIA_BRANCH="${NVIDIA_BRANCH:-${NVIDIA_VERSION_FULL%%.*}}"
-export NVIDIA_PACKAGE_VERSION="${NVIDIA_PACKAGE_VERSION:-${NVIDIA_VERSION_FULL}-101nitrux1}"
+export NVIDIA_PACKAGE_VERSION="${NVIDIA_PACKAGE_VERSION:-${NVIDIA_VERSION_FULL}-101nitrux3}"
 KERNEL_VERSION="${KERNEL_VERSION:-$(tr -d '[:space:]' < "$ROOT_DIR/VERSION")}"
 export KERNEL_VERSION
 KERNEL_MAKE_JOBS="${KERNEL_MAKE_JOBS:-$(nproc)}"
@@ -83,7 +90,7 @@ if [ "$SKIP_BUILD_DEPS" != "1" ] && command -v apt-get >/dev/null 2>&1; then
         exit 1
     fi
     "${APT[@]}" update -y
-    "${APT[@]}" install -y --no-install-recommends build-essential debhelper-compat devscripts fakeroot git wget xz-utils libgstreamer-plugins-bad1.0-dev clang lld
+    "${APT[@]}" install -y --no-install-recommends build-essential debhelper-compat devscripts fakeroot git wget xz-utils libgstreamer-plugins-bad1.0-dev clang lld openssl
 fi
 
 rm -rf "$ROOT_DIR/work" "$ROOT_DIR/output"

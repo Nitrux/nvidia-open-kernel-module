@@ -1,5 +1,5 @@
 #! /usr/bin/dh-exec
-libEGL_nvidia.so.620.73.04	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
+libEGL_nvidia.so.620.85.02	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
 libnvidia-egl-xcb.so.1.0.6  usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
 libnvidia-egl-xlib.so.1.0.6	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
 20_nvidia_xcb.json  /usr/share/egl/egl_external_platform.d/

@@ -1,5 +1,5 @@
 #! /usr/bin/dh-exec
-libnvidia-ngx.so.620.73.04	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
+libnvidia-ngx.so.620.85.02	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
 libnvidia-ngx-builtin-dlssd.so.310.9.0	usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/
 _nvngx.dll  usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/nvidia/wine
 nvngx.dll   usr/lib/${DEB_HOST_MULTIARCH}/nvidia/current/nvidia/wine
