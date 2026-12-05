@@ -19,6 +19,10 @@ jobs:
         PACKAGECLOUD_TOKEN: ${{ secrets.PACKAGECLOUD_TOKEN }}
 
     steps:
+      - name: Configure APT download retries
+        run: |
+          echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80-retries
+
       - name: Install CA certificates
         run: apt update && apt install --no-install-recommends -y ca-certificates
 
@@ -118,6 +122,10 @@ jobs:
         PACKAGECLOUD_TOKEN: ${{ secrets.PACKAGECLOUD_TOKEN }}
 
     steps:
+      - name: Configure APT download retries
+        run: |
+          echo 'Acquire::Retries "10";' > /etc/apt/apt.conf.d/80-retries
+
       - name: Install CA certificates
         run: apt update && apt install --no-install-recommends -y ca-certificates
 
