@@ -1,3 +1,9 @@
+nvidia-graphics-drivers-620 (620.85.02-101nitrux5) nitrux; urgency=medium
+
+  * Allow firmware-nvidia-gsp-620 to coexist with other versions of firmware-nvidia-gsp.
+
+ -- Nitrux Latinoamericana S.C. <hello@nxos.org>  Thu, 31 Dec 2026 16:48:34 -0600
+
 nvidia-graphics-drivers-620 (620.85.02-101nitrux4) nitrux; urgency=medium
 
   * Build the open kernel modules against Nitrux kernel 7.3.10.

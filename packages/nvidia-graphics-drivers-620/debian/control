@@ -38,7 +38,6 @@ Provides:
     firmware-nvidia-gsp (= ${binary:Version}),
     firmware-nvidia-gsp-620.85.02 (= ${binary:Version}),
 Conflicts:
-    firmware-nvidia-gsp,
     firmware-nvidia-gsp-620.85.02
 Description: NVIDIA GSP firmware
     The GPU System Processor (GSP) was first introduced in the Turing architecture and supports accelerating tasks traditionally performed by the driver on the CPU.
